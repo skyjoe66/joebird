@@ -35,14 +35,14 @@ MODEL_DOCS = {
     "openai": "https://platform.openai.com/docs/models",
     "gemini": "https://ai.google.dev/gemini-api/docs/models",
 }
-DEFAULT_MODEL = {"openai": "gpt-image-2", "gemini": "gemini-3.1-flash-image"}
+DEFAULT_MODEL = {"openai": "gpt-image-2.5-flare", "gemini": "gemini-3.1-flash-image"}
 QUALITIES = ("low", "medium", "high")
 BACKGROUNDS = (("transparent", "transparent"), ("flat", "flat ivory"), ("paper", "textured paper"))
 KEYS = ("openai_api_key", "gemini_api_key")
 
 DEFAULTS: dict[str, Any] = {
     "provider": "openai",
-    "openai_model": "gpt-image-2",
+    "openai_model": "gpt-image-2.5-flare",
     "gemini_model": "gemini-3.1-flash-image",
     "quality": "high",
     "attempts": 2,

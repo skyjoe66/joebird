@@ -146,7 +146,7 @@ change:
 | `BIRDART_STYLE` | `library` | Folder under `assets/artwork/` to install into; the fork keeps just one |
 | `BIRDART_POLL` | `20` | Seconds between checks for newly heard species |
 | `BIRDART_MAX_ATTEMPTS` | `3` | Failures before a species is parked |
-| `BIRDART_IMAGE_MODEL` | `gpt-image-2` | Generation model |
+| `BIRDART_IMAGE_MODEL` | `gpt-image-2.5-flare` | Generation model |
 | `BIRDART_IMAGE_BACKGROUND` | `transparent` | `transparent`, `flat` or `paper` |
 
 ## Licensing
