@@ -80,8 +80,10 @@ first, with what made it and when. Under each:
    natural-history plate of the bird - one adult, side profile, engraved line and
    watercolour on ivory paper - using your own API key.
 3. **Cut out.** The paper is removed by connectivity, not colour alone, so a
-   white wing patch is not punched out of the middle of the bird, and an
-   `#F0ECE5` halo is dilated behind it to match the frame's paper.
+   white wing patch is not punched out of the middle of the bird. Enclosed gaps
+   are told apart by size: a pinhole in the plumage is closed, while the pocket
+   of daylight between a standing bird's legs stays open instead of printing as
+   a web. An `#F0ECE5` halo is dilated behind it to match the frame's paper.
 4. **Gate.** A cut-out that is tiny, or nearly all halo, is thrown away. What
    survives is flattened onto paper and shown to `claude -p`, which has to agree
    it is that species, whole, with a properly formed head, before it is kept. A

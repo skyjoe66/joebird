@@ -19,7 +19,7 @@ from PIL import Image
 
 from . import library, settings, state, vision
 from .config import FUGLERAMME, STATE, STYLE, WORK, key_for
-from .cutout import CutoutError, cut_file
+from .cutout import CutoutError, cut_file, has_web, reopen
 
 # Every image the bot installs is synthetic; this manifest key says so, and the
 # library's ATTRIBUTION.md is where it is explained.
@@ -160,6 +160,16 @@ def _from_library(scientific: str, common: str) -> tuple[bool, str]:
             continue
         if not _plausible(png):
             continue
+        # A plate an older frame cut has the pocket between the legs filled in
+        # (the web every frame shipped before 2026-09-08); cut it back open.
+        try:
+            with Image.open(png) as plate:
+                webbed = has_web(plate)
+                if webbed:
+                    reopen(plate).save(png)
+                    _log("    cut the filled pocket between the legs back open")
+        except Exception as e:
+            _log(f"    could not check for a filled leg pocket: {e}")
         if _install(png, scientific, url):
             return True, f"fetched from the shared library ({entry['file']})"
     return False, "no library file could be used"
