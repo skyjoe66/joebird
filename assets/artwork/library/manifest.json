@@ -1,9 +1,14 @@
 {
   "birds/agelaius-phoeniceus.png": {
+    "source": "generated",
+    "url": "https://raw.githubusercontent.com/skyjoe66/joebird-library/main/birds/agelaius-phoeniceus.png"
+  },
+  "birds/anas-crecca.png": {
     "source": "generated"
   },
   "birds/anhinga-anhinga.png": {
-    "source": "generated"
+    "source": "generated",
+    "url": "https://raw.githubusercontent.com/skyjoe66/joebird-library/main/birds/anhinga-anhinga.png"
   },
   "birds/ardea-alba.png": {
     "source": "generated",
@@ -13,18 +18,28 @@
     "source": "generated",
     "url": "https://raw.githubusercontent.com/skyjoe66/joebird-library/main/birds/ardea-herodias.png"
   },
+  "birds/astur-cooperii.png": {
+    "source": "generated"
+  },
   "birds/baeolophus-bicolor.png": {
     "source": "generated",
     "url": "https://raw.githubusercontent.com/skyjoe66/joebird-library/main/birds/baeolophus-bicolor.png"
   },
   "birds/buteo-lineatus.png": {
-    "source": "generated"
+    "source": "generated",
+    "url": "https://raw.githubusercontent.com/skyjoe66/joebird-library/main/birds/buteo-lineatus.png"
   },
   "birds/cardinalis-cardinalis.png": {
     "source": "generated",
     "url": "https://raw.githubusercontent.com/skyjoe66/joebird-library/main/birds/cardinalis-cardinalis.png"
   },
+  "birds/colaptes-auratus.png": {
+    "source": "generated"
+  },
   "birds/corvus-brachyrhynchos.png": {
+    "source": "generated"
+  },
+  "birds/corvus-ossifragus.png": {
     "source": "generated"
   },
   "birds/cyanocitta-cristata.png": {
@@ -32,15 +47,23 @@
     "url": "https://raw.githubusercontent.com/skyjoe66/joebird-library/main/birds/cyanocitta-cristata.png"
   },
   "birds/dendrocygna-autumnalis.png": {
-    "source": "generated"
+    "source": "generated",
+    "url": "https://raw.githubusercontent.com/skyjoe66/joebird-library/main/birds/dendrocygna-autumnalis.png"
   },
   "birds/dryobates-pubescens.png": {
     "source": "generated"
   },
   "birds/dryocopus-pileatus.png": {
+    "source": "generated",
+    "url": "https://raw.githubusercontent.com/skyjoe66/joebird-library/main/birds/dryocopus-pileatus.png"
+  },
+  "birds/dumetella-carolinensis.png": {
     "source": "generated"
   },
   "birds/eudocimus-albus.png": {
+    "source": "generated"
+  },
+  "birds/geothlypis-trichas.png": {
     "source": "generated"
   },
   "birds/haemorhous-mexicanus.png": {
@@ -48,12 +71,21 @@
     "url": "https://raw.githubusercontent.com/skyjoe66/joebird-library/main/birds/haemorhous-mexicanus.png"
   },
   "birds/haliaeetus-leucocephalus.png": {
+    "source": "generated",
+    "url": "https://raw.githubusercontent.com/skyjoe66/joebird-library/main/birds/haliaeetus-leucocephalus.png"
+  },
+  "birds/helmitheros-vermivorum.png": {
     "source": "generated"
   },
   "birds/megaceryle-alcyon.png": {
-    "source": "generated"
+    "source": "generated",
+    "url": "https://raw.githubusercontent.com/skyjoe66/joebird-library/main/birds/megaceryle-alcyon.png"
   },
   "birds/melanerpes-carolinus.png": {
+    "source": "generated",
+    "url": "https://raw.githubusercontent.com/skyjoe66/joebird-library/main/birds/melanerpes-carolinus.png"
+  },
+  "birds/melanerpes-erythrocephalus.png": {
     "source": "generated"
   },
   "birds/mimus-polyglottos.png": {
@@ -61,6 +93,10 @@
     "url": "https://raw.githubusercontent.com/skyjoe66/joebird-library/main/birds/mimus-polyglottos.png"
   },
   "birds/passerina-ciris.png": {
+    "source": "generated",
+    "url": "https://raw.githubusercontent.com/skyjoe66/joebird-library/main/birds/passerina-ciris.png"
+  },
+  "birds/piranga-rubra.png": {
     "source": "generated"
   },
   "birds/poecile-carolinensis.png": {
@@ -70,15 +106,39 @@
   "birds/polioptila-caerulea.png": {
     "source": "generated"
   },
+  "birds/quiscalus-quiscula.png": {
+    "source": "generated"
+  },
+  "birds/sayornis-phoebe.png": {
+    "source": "generated"
+  },
+  "birds/seiurus-aurocapilla.png": {
+    "source": "generated"
+  },
   "birds/setophaga-americana.png": {
+    "source": "generated"
+  },
+  "birds/setophaga-coronata.png": {
     "source": "generated"
   },
   "birds/setophaga-dominica.png": {
     "source": "generated"
   },
+  "birds/setophaga-pinus.png": {
+    "source": "generated"
+  },
   "birds/sialia-sialis.png": {
     "source": "generated",
     "url": "https://raw.githubusercontent.com/skyjoe66/joebird-library/main/birds/sialia-sialis.png"
+  },
+  "birds/sphyrapicus-varius.png": {
+    "source": "generated"
+  },
+  "birds/streptopelia-decaocto.png": {
+    "source": "generated"
+  },
+  "birds/strix-varia.png": {
+    "source": "generated"
   },
   "birds/thryothorus-ludovicianus.png": {
     "source": "generated"
@@ -86,11 +146,15 @@
   "birds/toxostoma-rufum.png": {
     "source": "generated"
   },
+  "birds/troglodytes-aedon.png": {
+    "source": "generated"
+  },
   "birds/vireo-flavifrons.png": {
     "source": "generated"
   },
   "birds/vireo-griseus.png": {
-    "source": "generated"
+    "source": "generated",
+    "url": "https://raw.githubusercontent.com/skyjoe66/joebird-library/main/birds/vireo-griseus.png"
   },
   "birds/zenaida-macroura.png": {
     "source": "generated",
