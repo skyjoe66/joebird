@@ -40,6 +40,31 @@ def test_bad_values_are_ignored_not_stored(tmp_path):
     )
     assert s["provider"] == "openai" and s["quality"] == "high"
     assert s["attempts"] == 4 and s["background"] == "transparent"
+    # every level GPT Image 2.5 accepts is one the page will store
+    for level in ("auto", "low", "medium", "high", "xhigh", "max"):
+        assert birdart.changes({"quality": [level]}, s)["quality"] == level
+
+
+def test_a_model_is_only_ever_one_from_the_menu(tmp_path):
+    path = tmp_path / "settings.json"
+    current = birdart.load(path)
+    # a listed id is stored; a display name, a typo or a blank is ignored
+    s = birdart.changes({"openai_model": ["gpt-image-2.5-sunburst"]}, current)
+    assert s["openai_model"] == "gpt-image-2.5-sunburst"
+    for bad in ("GPT-Image-2.5 Sunburst", "gpt-image-9", ""):
+        assert (
+            birdart.changes({"openai_model": [bad]}, s)["openai_model"] == "gpt-image-2.5-sunburst"
+        )
+    assert (
+        birdart.changes({"gemini_model": ["Nano Banana"]}, s)["gemini_model"]
+        == "gemini-3.1-flash-image"
+    )
+    # a stored id the menu no longer offers reads back as the default
+    path.write_text(json.dumps({"openai_model": "GPT-Image-2.5 Sunburst"}))
+    assert birdart.load(path)["openai_model"] == "gpt-image-2.5-flare"
+    assert all(
+        model_id == birdart.DEFAULT_MODEL[p] for p, ((model_id, _), *_) in birdart.MODELS.items()
+    )
 
 
 def test_the_key_never_reaches_the_page(tmp_path, source, monkeypatch):
@@ -52,9 +77,18 @@ def test_the_key_never_reaches_the_page(tmp_path, source, monkeypatch):
     assert "sk-live-secret-value" not in page
     assert re.search(r'name="openai_api_key" value="' + re.escape(birdart.KEY_SET), page)
     assert 'name="section" value="birdart"' in page and 'name="extra_prompt"' in page
-    # the model in use is filled in, and each provider links to its model list
-    assert 'name="openai_model" value="gpt-image-2.5-flare"' in page
-    assert 'name="gemini_model" value="gemini-3.1-flash-image"' in page
+    # the model is a menu of known ids with the one in use selected, never a
+    # text field; each provider links to its full model list beside it
+    assert 'name="openai_model" value=' not in page and 'name="gemini_model" value=' not in page
+    assert re.search(
+        r'<select name="openai_model">.*?value="gpt-image-2\.5-flare" selected', page, re.DOTALL
+    )
+    assert re.search(
+        r'<select name="gemini_model">.*?value="gemini-3\.1-flash-image" selected', page, re.DOTALL
+    )
+    for provider, models in birdart.MODELS.items():
+        for model_id, _ in models:
+            assert f'value="{model_id}"' in page, (provider, model_id)
     assert birdart.MODEL_DOCS["openai"] in page and birdart.MODEL_DOCS["gemini"] in page
     # the gallery links: in the nav and in the section, resolved by admin.js from the config blob
     assert 'id="plates"' in page and 'id="gallery"' in page

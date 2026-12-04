@@ -29,14 +29,33 @@ GALLERY_PORT = int(os.environ.get("BIRDART_GALLERY_PORT", "80"))
 KEY_SET = "•" * 8  # what the form shows for a stored key; posting it back keeps the key
 
 PROVIDERS = (("openai", "OpenAI"), ("gemini", "Gemini (experimental)"))
-# Where each provider lists its image models, so the field beside the link can be
-# filled in from the source rather than from memory.
+# The image models the page offers, per provider: (API id, label). A fixed
+# menu, not a text field, because the id is what the request carries and a
+# display name typed in its place ("GPT-Image-2.5 Sunburst") is refused by the
+# API on every attempt - which once parked the whole queue for two weeks. Add a
+# model here, from the provider's list linked below, when a new one is wanted.
+MODELS = {
+    "openai": (
+        ("gpt-image-2.5-flare", "GPT-Image-2.5 Flare (fast, everyday)"),
+        ("gpt-image-2.5-sunburst", "GPT-Image-2.5 Sunburst (most capable)"),
+    ),
+    "gemini": (
+        ("gemini-3.1-flash-image", "Nano Banana 2 (gemini-3.1-flash-image)"),
+        ("gemini-3.1-flash-lite-image", "Nano Banana 2 Lite (gemini-3.1-flash-lite-image)"),
+        ("gemini-3-pro-image", "Nano Banana Pro (gemini-3-pro-image)"),
+        ("gemini-2.5-flash-image", "Nano Banana (gemini-2.5-flash-image)"),
+    ),
+}
+# Where each provider lists its image models, linked beside the menu so a model
+# missing from it can be looked up and added to MODELS.
 MODEL_DOCS = {
     "openai": "https://platform.openai.com/docs/models",
     "gemini": "https://ai.google.dev/gemini-api/docs/models",
 }
 DEFAULT_MODEL = {"openai": "gpt-image-2.5-flare", "gemini": "gemini-3.1-flash-image"}
-QUALITIES = ("low", "medium", "high")
+# GPT Image 2.5's quality levels, in cost order. Ours defaults to high (see
+# DEFAULTS): the level at which both legs reliably turn up.
+QUALITIES = ("auto", "low", "medium", "high", "xhigh", "max")
 BACKGROUNDS = (("transparent", "transparent"), ("flat", "flat ivory"), ("paper", "textured paper"))
 KEYS = ("openai_api_key", "gemini_api_key")
 
@@ -62,7 +81,14 @@ def load(path: Path | None = None) -> dict[str, Any]:
         data = {}
     if not isinstance(data, dict):
         data = {}
-    return {**DEFAULTS, **{k: v for k, v in data.items() if k in DEFAULTS}}
+    out = {**DEFAULTS, **{k: v for k, v in data.items() if k in DEFAULTS}}
+    # A stored model the menu does not offer (hand-edited, or from before the
+    # menu) shows as the default, so the page never presents a choice the
+    # provider would refuse; saving the page then writes the default.
+    for provider, models in MODELS.items():
+        if out[f"{provider}_model"] not in dict(models):
+            out[f"{provider}_model"] = DEFAULT_MODEL[provider]
+    return out
 
 
 def changes(form: dict[str, list[str]], current: dict[str, Any]) -> dict[str, Any]:
@@ -75,9 +101,10 @@ def changes(form: dict[str, list[str]], current: dict[str, Any]) -> dict[str, An
     out["quality"] = quality if quality in QUALITIES else out["quality"]
     background = got.get("background", out["background"])
     out["background"] = background if background in dict(BACKGROUNDS) else out["background"]
-    for field in ("openai_model", "gemini_model"):
-        if field in got:
-            out[field] = got[field].strip()[:80] or DEFAULT_MODEL[field.split("_")[0]]
+    for provider, models in MODELS.items():
+        model = got.get(f"{provider}_model", out[f"{provider}_model"])
+        if model in dict(models):
+            out[f"{provider}_model"] = model
     out["extra_prompt"] = got.get("extra_prompt", out["extra_prompt"]).strip()[:2000]
     try:
         out["attempts"] = max(1, min(4, int(got.get("attempts", out["attempts"]))))

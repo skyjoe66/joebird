@@ -23,7 +23,7 @@ FILE = STATE / "settings.json"
 NOTES = STATE / "notes.json"
 
 PROVIDERS = ("openai", "gemini")
-QUALITIES = ("low", "medium", "high")
+QUALITIES = ("auto", "low", "medium", "high", "xhigh", "max")  # GPT Image 2.5's levels
 BACKGROUNDS = ("transparent", "flat", "paper")
 DEFAULT_MODEL = {"openai": "gpt-image-2.5-flare", "gemini": "gemini-3.1-flash-image"}
 
