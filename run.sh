@@ -17,10 +17,13 @@ FRAME_PORT=8080
 BIRDNET_PORT=8090
 DETECTOR_MODE=bundled
 DETECTOR_URL="http://127.0.0.1:8090"
+ROLE=frame
 if [[ -f "$REPO_ROOT/frame.env" ]]; then
   # shellcheck source=/dev/null
   source "$REPO_ROOT/frame.env"
 fi
+# A listening station is nothing but its own BirdNET-Go.
+[[ $ROLE == station ]] && DETECTOR_MODE=bundled
 
 SKIP_MIC_CHECK=0
 NO_START=0
@@ -45,7 +48,7 @@ require_linux() {
 
 require_deps() {
   local missing=()
-  have uv || missing+=(uv)
+  [[ $ROLE == station ]] || have uv || missing+=(uv)
   if [[ $DETECTOR_MODE == bundled ]]; then
     have docker || missing+=(docker)
     have arecord || missing+=(alsa-utils)
@@ -152,10 +155,17 @@ converge_frame() {
     "fugleramme-frame --port $FRAME_PORT --detector $DETECTOR_URL"
 }
 
+# A Pi that used to be a frame keeps its unit; a station must not render.
+drop_frame() {
+  [[ -f /etc/systemd/system/fugleramme-frame.service ]] || return 0
+  echo "==> frame service (stopped: this Pi is a listening station)"
+  sudo systemctl disable --now fugleramme-frame || true
+}
+
 require_linux
 require_deps
 echo "==> fugleramme v$VERSION"
-sync_python
+[[ $ROLE == station ]] || sync_python
 echo "==> data dir"
 # Settings, artwork picks and name caches; also BirdNET-Go's bind mount, which
 # docker would otherwise create as root.
@@ -166,6 +176,11 @@ if [[ $DETECTOR_MODE == bundled ]]; then
   converge_detector
 else
   echo "==> detector: $DETECTOR_URL (not ours to run)"
+fi
+if [[ $ROLE == station ]]; then
+  drop_frame
+  echo "==> listening. BirdNET-Go: http://$(hostname -I | awk '{print $1}'):$BIRDNET_PORT  (docker logs -f birdnet-go)"
+  exit 0
 fi
 converge_frame
 if [[ $NO_START == 0 ]]; then

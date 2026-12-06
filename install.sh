@@ -4,7 +4,8 @@
 # Clones the repo, installs missing dependencies, optionally enables USB gadget
 # mode, then hands off to run.sh. The split is the reboot: what only takes effect
 # on boot lives here, what is safe to re-run against a live frame lives in run.sh.
-# Idempotent. Pass options through the pipe with `bash -s -- -y`.
+# Idempotent. Pass options through the pipe with `bash -s -- -y`; `--station`
+# sets up a listening station (mic + BirdNET-Go, no frame) for a frame elsewhere.
 set -euo pipefail
 export PATH="$HOME/.local/bin:$PATH"
 
@@ -23,6 +24,10 @@ FRAME_PORT=8080
 BIRDNET_PORT=8090
 DETECTOR_MODE=bundled
 DETECTOR_URL=""
+# frame = drives the display (and may listen too); station = mic and BirdNET-Go
+# only, read by a frame elsewhere on the network.
+ROLE=frame
+ROLE_FLAG=""
 
 have() { command -v "$1" >/dev/null 2>&1; }
 
@@ -112,16 +117,49 @@ probe_detector() {  # $1 = base URL
   echo "   later from http://<this pi>:$FRAME_PORT/admin"
 }
 
+# A re-run offers what this machine already runs on, so -y cannot quietly move
+# an external install back onto a container of its own, or a station to a frame.
+load_previous() {
+  [[ -f "$REPO_DIR/frame.env" ]] || return 0
+  # shellcheck source=/dev/null
+  source "$REPO_DIR/frame.env"
+}
+
+# Asked first: a station needs docker and a mic but no uv, panel or frame.
+choose_role() {
+  echo "==> role"
+  if [[ -n $ROLE_FLAG ]]; then
+    ROLE=$ROLE_FLAG
+  elif ! unattended; then
+    local default=1 choice=""
+    [[ $ROLE == station ]] && default=2
+    cat <<'EOF'
+   What is this Pi?
+     1) the frame - it drives the display, and can listen too
+     2) a listening station - microphone and BirdNET-Go only, for a frame
+        on another Pi
+EOF
+    read -rp "   choice [$default] " choice </dev/tty || choice=$default
+    case "${choice:-$default}" in
+      2) ROLE=station ;;
+      *) ROLE=frame ;;
+    esac
+  fi
+  echo "   $ROLE"
+}
+
+# A station always runs its own BirdNET-Go; the only thing to ask is the port.
+choose_station() {
+  echo "==> detector"
+  DETECTOR_MODE=bundled
+  BIRDNET_PORT="$(ask_port "port to run BirdNET-Go on" "$BIRDNET_PORT")"
+  DETECTOR_URL="http://127.0.0.1:$BIRDNET_PORT"
+}
+
 # Asked before anything is installed: option 1 needs docker and a mic, the
 # others need neither.
 choose_detector() {
   echo "==> detector"
-  # A re-run offers what this machine already runs on, so -y cannot quietly move
-  # an external install back onto a container of its own.
-  if [[ -f "$REPO_DIR/frame.env" ]]; then
-    # shellcheck source=/dev/null
-    source "$REPO_DIR/frame.env"
-  fi
   local default=1 choice=""
   [[ $DETECTOR_MODE == external ]] && default=3
   if unattended; then
@@ -189,6 +227,7 @@ FRAME_PORT=$FRAME_PORT
 BIRDNET_PORT=$BIRDNET_PORT
 DETECTOR_MODE=$DETECTOR_MODE
 DETECTOR_URL="$DETECTOR_URL"
+ROLE=$ROLE
 EOF
 }
 
@@ -270,14 +309,17 @@ ensure_mic() {
 }
 
 # Panel access needs spi/i2c/gpio; docker saves a sudo. New groups only reach new logins.
+# A station only wants docker, and run.sh falls back to sudo docker until the
+# next login, so it has nothing to reboot for.
 ensure_groups() {
-  local g
-  for g in docker spi i2c gpio; do
+  local g groups=(docker spi i2c gpio)
+  [[ $ROLE == station ]] && groups=(docker)
+  for g in "${groups[@]}"; do
     getent group "$g" >/dev/null 2>&1 || continue
     id -nG "$USER" | grep -qw "$g" && continue
     sudo usermod -aG "$g" "$USER"
     echo "   added $USER to $g"
-    NEEDS_REBOOT=1
+    [[ $ROLE == station ]] || NEEDS_REBOOT=1
   done
 }
 
@@ -324,7 +366,28 @@ ensure_gadget() {
 EOF
 }
 
+# The address is the one thing the frame's installer will ask for.
+finish_station() {
+  echo "==> listening. Point the frame at one of:"
+  echo "      http://$(hostname).local:$BIRDNET_PORT"
+  echo "      http://$(hostname -I | awk '{print $1}'):$BIRDNET_PORT"
+  echo "    On the frame's Pi, answer 'it runs on another machine' in install.sh,"
+  echo "    or set it under Detector on the frame's admin page."
+  echo "    Pick the microphone in BirdNET-Go's own settings at that address."
+  [[ $NEEDS_REBOOT == 1 ]] || return 0
+  echo "    A reboot is needed before USB gadget mode works."
+  if confirm "reboot now?" yes; then
+    sudo reboot
+  else
+    echo "    Run 'sudo reboot' when you are ready."
+  fi
+}
+
 finish() {
+  if [[ $ROLE == station ]]; then
+    finish_station
+    return 0
+  fi
   if [[ $NEEDS_REBOOT == 0 ]]; then
     echo "==> up. Kiosk: http://$(hostname -I | awk '{print $1}'):$FRAME_PORT"
     echo "    Logs: journalctl -u fugleramme-frame -f"
@@ -347,18 +410,26 @@ main() {
   for arg in "$@"; do
     case "$arg" in
       -y|--yes) ASSUME_YES=1 ;;
-      *) echo "unknown argument: $arg (accepts -y/--yes)" >&2; exit 1 ;;
+      --station) ROLE_FLAG=station ;;
+      --frame) ROLE_FLAG=frame ;;
+      *) echo "unknown argument: $arg (accepts -y/--yes, --station, --frame)" >&2; exit 1 ;;
     esac
   done
 
   require_pi
   require_network
 
-  choose_detector
+  load_previous
+  choose_role
+  if [[ $ROLE == station ]]; then
+    choose_station
+  else
+    choose_detector
+  fi
 
   echo "==> dependencies"
   ensure_apt_pkg git git
-  ensure_uv
+  [[ $ROLE == station ]] || ensure_uv
   if [[ $DETECTOR_MODE == bundled ]]; then
     ensure_docker
     ensure_apt_pkg arecord alsa-utils
@@ -376,8 +447,10 @@ main() {
   echo "==> groups"
   ensure_groups
 
-  echo "==> panel bus"
-  ensure_panel_bus
+  if [[ $ROLE != station ]]; then
+    echo "==> panel bus"
+    ensure_panel_bus
+  fi
 
   echo "==> usb gadget"
   ensure_gadget
@@ -385,7 +458,7 @@ main() {
   echo "==> converge"
   # No SPI and no group membership until the reboot, so leave the frame enabled
   # but stopped rather than let it come up web-only and look broken.
-  [[ $NEEDS_REBOOT == 1 ]] && RUN_ARGS+=(--no-start)
+  [[ $NEEDS_REBOOT == 1 && $ROLE != station ]] && RUN_ARGS+=(--no-start)
   "$REPO_DIR/run.sh" "${RUN_ARGS[@]}"
 
   finish

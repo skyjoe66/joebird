@@ -67,6 +67,35 @@ BirdNET-Go, that too (`8090`). Change the first if you already run something on
 The ports and where BirdNET-Go "lives" are saved in `frame.env` in the checkout.
 To change them later, see [Changing the ports](operations.md#changing-the-ports).
 
+### A separate listening station
+
+When the frame hangs somewhere a microphone cable can't reach outdoors, use two
+Pis: a **listening station** outside with the microphone, and the frame indoors.
+The station runs BirdNET-Go and nothing else; the frame reads its detections
+over your home network and draws them. Both need to be on the same network.
+
+Set the station up first. Flash and SSH into it as in steps 1 and 2 (give it its
+own hostname, e.g. `birdstation`), plug in the USB mic, then:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/skyjoe66/joebird/main/install.sh | bash -s -- --station
+```
+
+Without `--station` the installer asks **What is this Pi?** and option 2 does
+the same. It installs Docker and BirdNET-Go, skips everything the display needs,
+and ends by printing the station's address, e.g. `http://birdstation.local:8090`.
+Open that address in a browser to [pick the microphone](birdnetgo-config.md).
+
+Then install the frame on the indoor Pi as in step 3, answer **Yes, on another
+machine**, and give it the station's address. A frame that is already installed
+needs no reinstall: change the address under **Detector** on its admin page.
+
+The station does not update itself. To move it to a newer release:
+
+```bash
+cd ~/joebird && git pull && ./run.sh
+```
+
 ## 4. USB gadget mode (optional)
 
 Lets you SSH in over a USB-C cable from your computer (**recommended**). It lets you interface with the frame without Wi-Fi or Ethernet (e.g. when installing in a new location or when changing Wi-Fi).
