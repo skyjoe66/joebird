@@ -37,3 +37,7 @@ frame.env
 
 # Built docs site
 site/
+
+# Per-board site settings (location, Wi-Fi, address), applied by apply-site.sh.
+# Holds the Wi-Fi password, so it must never be committed.
+site.env

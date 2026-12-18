@@ -86,6 +86,31 @@ another instance for good, re-run `./install.sh` and answer 2 or 3. It offers to
 the old container and hand the port back, so updates stop pulling an image
  and you stop the running container. Your detections stay in `detector/data` either way. Changing only the address on the admin page leaves the old container running, which is what you want if you plan to point back in the future.
 
+## Moving the frame to another house
+
+Each board keeps its location, Wi-Fi and address in `site.env`, beside
+`frame.env`. Copy `site.env.example` on first use; it documents every setting.
+`apply-site.sh` writes the file into the system: BirdNET-Go's latitude and
+longitude, the Wi-Fi connection and its fixed address, and - on a frame that
+reads a [separate listening station](install.md#a-separate-listening-station) -
+the station's address, for the frame and the bot both.
+
+At the new house, plug the board into Ethernet (always DHCP, so it is reachable
+on any network), then:
+
+```bash
+ssh <user>@<host>.local
+cd ~/joebird
+nano site.env
+./apply-site.sh --check     # validates, and says what would change
+./apply-site.sh
+```
+
+Do the listening station first, then give its new address to the frame as
+`STATION_URL`. It works on Raspberry Pi OS (NetworkManager) and on Ubuntu Server
+(netplan). `site.env` holds the Wi-Fi password: it is gitignored and should stay
+mode 600.
+
 ## Changing Wi-Fi in gadget mode (USB-C)
 
 For moving the frame to a new network, or onto one you can't reach it over yet.
