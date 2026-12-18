@@ -39,5 +39,6 @@ nav:
   - Display: display.md
   - Adding artwork: adding-artwork.md
   - Operations: operations.md
+  - Installing at the Atlanta house: atlanta-install.md
   - Configuring BirdNET-Go: birdnetgo-config.md
   - Troubleshooting: troubleshooting.md
