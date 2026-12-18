@@ -81,8 +81,10 @@ validate() {
     if [[ -n "$STATIC_IP" ]]; then
       [[ "$STATIC_IP" == */* ]] || die "STATIC_IP needs its prefix length, e.g. $STATIC_IP/24"
       is_ipv4 "${STATIC_IP%/*}" || die "STATIC_IP is not an address: $STATIC_IP"
-      [[ "${STATIC_IP#*/}" =~ ^[0-9]+$ ]] && ((${STATIC_IP#*/} >= 8 && ${STATIC_IP#*/} <= 30)) \
-        || die "STATIC_IP prefix length must be 8 to 30: $STATIC_IP"
+      local prefix="${STATIC_IP#*/}"
+      if [[ ! "$prefix" =~ ^[0-9]+$ ]] || ((prefix < 8 || prefix > 30)); then
+        die "STATIC_IP prefix length must be 8 to 30: $STATIC_IP"
+      fi
       is_ipv4 "$GATEWAY" || die "GATEWAY is required with STATIC_IP, got '$GATEWAY'"
       is_ipv4 "$DNS" || die "DNS is required with STATIC_IP, got '$DNS'"
     fi
@@ -176,7 +178,7 @@ apply_wifi_nm() {
   [[ -n "$STATIC_IP" ]] && ip4=(ipv4.method manual ipv4.addresses "$STATIC_IP"
                                 ipv4.gateway "$GATEWAY" ipv4.dns "$DNS")
   local had_ssid=""
-  if nmcli -t -f NAME con show | grep -qxF "$NM_PROFILE"; then
+  if nmcli -t -f connection.id con show "$NM_PROFILE" >/dev/null 2>&1; then
     had_ssid="$(nmcli -g 802-11-wireless.ssid con show "$NM_PROFILE")"
   else
     sudo nmcli con add type wifi ifname "$iface" con-name "$NM_PROFILE" ssid "$WIFI_SSID" >/dev/null
