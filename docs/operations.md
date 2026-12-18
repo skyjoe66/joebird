@@ -111,6 +111,9 @@ Do the listening station first, then give its new address to the frame as
 (netplan). `site.env` holds the Wi-Fi password: it is gitignored and should stay
 mode 600.
 
+[Installing at the Atlanta house](atlanta-install.md) is this procedure written
+out in full for one pair of boards, with the checks and the fixes.
+
 ## Changing Wi-Fi in gadget mode (USB-C)
 
 For moving the frame to a new network, or onto one you can't reach it over yet.
