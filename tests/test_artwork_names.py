@@ -44,6 +44,13 @@ EXCEPTIONS = {
     "pinguinus-impennis",  # Great Auk (extinct)
 }
 
+# Species BirdNET-Go reports under a newer name than their v2.4 label: it
+# collapses reclassified genera to the current name, so the plate is named for
+# what the detector sends and a file under the old label would never be shown.
+RECLASSIFIED = {
+    "astur-cooperii",  # Cooper's Hawk; the v2.4 label is Accipiter cooperii
+}
+
 
 def _labels() -> set[str]:
     keys = set()
@@ -67,7 +74,7 @@ def test_every_artwork_name_is_a_birdnet_label_or_exception():
         stem = _base(png.stem)
         if "-x-" in stem:  # hybrids: BirdNET never emits these
             continue
-        if stem in labels or stem in EXCEPTIONS:
+        if stem in labels or stem in EXCEPTIONS or stem in RECLASSIFIED:
             continue
         unknown.append(png.name)
     assert not unknown, (
