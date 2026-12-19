@@ -36,10 +36,10 @@ PROVIDERS = (("openai", "OpenAI"), ("gemini", "Gemini (experimental)"))
 # model here, from the provider's list linked below, when a new one is wanted.
 MODELS = {
     "openai": (
-        ("gpt-image-2.5-flare", "GPT-Image-2.5 Flare (fast, everyday)"),
-        ("gpt-image-2.5-sunburst", "GPT-Image-2.5 Sunburst (most capable)"),
-        ("gpt-image-2.6-flare", "GPT-Image-2.6 Flare (fast iteration)"),
         ("gpt-image-2.6-sunburst", "GPT-Image-2.6 Sunburst (detailed work)"),
+        ("gpt-image-2.6-flare", "GPT-Image-2.6 Flare (fast iteration)"),
+        ("gpt-image-2.5-sunburst", "GPT-Image-2.5 Sunburst (most capable)"),
+        ("gpt-image-2.5-flare", "GPT-Image-2.5 Flare (fast, everyday)"),
     ),
     "gemini": (
         ("gemini-3.1-flash-image", "Nano Banana 2 (gemini-3.1-flash-image)"),
@@ -54,7 +54,7 @@ MODEL_DOCS = {
     "openai": "https://platform.openai.com/docs/models",
     "gemini": "https://ai.google.dev/gemini-api/docs/models",
 }
-DEFAULT_MODEL = {"openai": "gpt-image-2.5-flare", "gemini": "gemini-3.1-flash-image"}
+DEFAULT_MODEL = {"openai": "gpt-image-2.6-sunburst", "gemini": "gemini-3.1-flash-image"}
 # GPT Image 2.5's quality levels, in cost order. Ours defaults to high (see
 # DEFAULTS): the level at which both legs reliably turn up.
 QUALITIES = ("auto", "low", "medium", "high", "xhigh", "max")
@@ -63,7 +63,7 @@ KEYS = ("openai_api_key", "gemini_api_key")
 
 DEFAULTS: dict[str, Any] = {
     "provider": "openai",
-    "openai_model": "gpt-image-2.5-flare",
+    "openai_model": "gpt-image-2.6-sunburst",
     "gemini_model": "gemini-3.1-flash-image",
     "quality": "high",
     "attempts": 2,
