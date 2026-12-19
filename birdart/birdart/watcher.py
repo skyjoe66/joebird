@@ -12,7 +12,7 @@ import time
 import urllib.request
 from urllib.parse import urljoin
 
-from . import rebuild, state
+from . import contribute, rebuild, settings, state
 from .acquire import CONFIG_ERROR, acquire
 from .config import DETECTOR, MAX_ATTEMPTS, POLL_SECONDS, USER_AGENT, has_artwork
 
@@ -21,6 +21,26 @@ _last_hold: str | None = None
 
 def _log(msg: str) -> None:
     print(f"{time.strftime('%H:%M:%S')} {msg}", flush=True)
+
+
+def auto_send() -> bool:
+    """Whether a freshly generated plate goes to the shared library unasked."""
+    return str(settings.get("auto_send", "BIRDART_AUTO_SEND", "")).lower() in (
+        "1",
+        "true",
+        "yes",
+        "on",
+    )
+
+
+def _send(scientific: str, common: str) -> None:
+    """Open the library pull request the gallery's button would. Never fatal:
+    the plate is already on the frame, and the button is still there to retry."""
+    try:
+        ok, msg = contribute.submit(scientific, common)
+    except Exception as e:
+        ok, msg = False, f"unhandled: {e}"
+    _log(("sent to the shared library: " if ok else "not sent to the shared library: ") + msg)
 
 
 # /api/v2/detections is paginated and cached, and the cache goes stale: at
@@ -114,6 +134,9 @@ def tick() -> None:
     _log(("done: " if ok else "failed: ") + f"{active['common']}: {why}")
     if not ok and entry.get("attempts", 0) >= MAX_ATTEMPTS:
         _log(f"parking {active['common']} after {entry['attempts']} attempts")
+    # Only what this frame drew: a plate fetched from the library is there already.
+    if ok and why.startswith("generated") and auto_send():
+        _send(active["scientific"], active["common"])
     # Drop the banner as soon as this bird resolves; the next tick re-raises it
     # if there is more to do, which keeps the frame honest between species.
     state.clear_status()
