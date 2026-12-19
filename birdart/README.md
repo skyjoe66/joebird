@@ -145,6 +145,7 @@ change:
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `BIRDART_LIBRARY` | the public library | Shared library URL; empty disables |
+| `BIRDART_AUTO_SEND` | off | `1` sends each generated plate to the shared library unasked (needs `gh`, as the button does) |
 | `BIRDART_STYLE` | `library` | Folder under `assets/artwork/` to install into; the fork keeps just one |
 | `BIRDART_POLL` | `20` | Seconds between checks for newly heard species |
 | `BIRDART_MAX_ATTEMPTS` | `3` | Failures before a species is parked |
