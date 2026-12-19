@@ -63,7 +63,7 @@ def test_a_model_is_only_ever_one_from_the_menu(tmp_path):
     )
     # a stored id the menu no longer offers reads back as the default
     path.write_text(json.dumps({"openai_model": "GPT-Image-2.5 Sunburst"}))
-    assert birdart.load(path)["openai_model"] == "gpt-image-2.5-flare"
+    assert birdart.load(path)["openai_model"] == "gpt-image-2.6-sunburst"
     assert all(
         model_id == birdart.DEFAULT_MODEL[p] for p, ((model_id, _), *_) in birdart.MODELS.items()
     )
@@ -83,7 +83,7 @@ def test_the_key_never_reaches_the_page(tmp_path, source, monkeypatch):
     # text field; each provider links to its full model list beside it
     assert 'name="openai_model" value=' not in page and 'name="gemini_model" value=' not in page
     assert re.search(
-        r'<select name="openai_model">.*?value="gpt-image-2\.5-flare" selected', page, re.DOTALL
+        r'<select name="openai_model">.*?value="gpt-image-2\.6-sunburst" selected', page, re.DOTALL
     )
     assert re.search(
         r'<select name="gemini_model">.*?value="gemini-3\.1-flash-image" selected', page, re.DOTALL

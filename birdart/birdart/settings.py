@@ -25,7 +25,7 @@ NOTES = STATE / "notes.json"
 PROVIDERS = ("openai", "gemini")
 QUALITIES = ("auto", "low", "medium", "high", "xhigh", "max")  # GPT Image 2.5's levels
 BACKGROUNDS = ("transparent", "flat", "paper")
-DEFAULT_MODEL = {"openai": "gpt-image-2.5-flare", "gemini": "gemini-3.1-flash-image"}
+DEFAULT_MODEL = {"openai": "gpt-image-2.6-sunburst", "gemini": "gemini-3.1-flash-image"}
 
 
 def _file() -> dict[str, Any]:
