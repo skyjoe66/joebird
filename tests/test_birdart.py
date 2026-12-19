@@ -51,6 +51,8 @@ def test_a_model_is_only_ever_one_from_the_menu(tmp_path):
     # a listed id is stored; a display name, a typo or a blank is ignored
     s = birdart.changes({"openai_model": ["gpt-image-2.5-sunburst"]}, current)
     assert s["openai_model"] == "gpt-image-2.5-sunburst"
+    for listed in ("gpt-image-2.6-flare", "gpt-image-2.6-sunburst"):
+        assert birdart.changes({"openai_model": [listed]}, current)["openai_model"] == listed
     for bad in ("GPT-Image-2.5 Sunburst", "gpt-image-9", ""):
         assert (
             birdart.changes({"openai_model": [bad]}, s)["openai_model"] == "gpt-image-2.5-sunburst"

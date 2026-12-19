@@ -38,6 +38,8 @@ MODELS = {
     "openai": (
         ("gpt-image-2.5-flare", "GPT-Image-2.5 Flare (fast, everyday)"),
         ("gpt-image-2.5-sunburst", "GPT-Image-2.5 Sunburst (most capable)"),
+        ("gpt-image-2.6-flare", "GPT-Image-2.6 Flare (fast iteration)"),
+        ("gpt-image-2.6-sunburst", "GPT-Image-2.6 Sunburst (detailed work)"),
     ),
     "gemini": (
         ("gemini-3.1-flash-image", "Nano Banana 2 (gemini-3.1-flash-image)"),
