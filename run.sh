@@ -111,14 +111,46 @@ ensure_config() {
 # mic ALSA's default card (HDMI takes cards 0/1, which have no capture stream) so
 # BirdNET-Go can enumerate it. The mic itself is picked in the BirdNET-Go UI.
 write_env() {
-  local card
-  card="$(arecord -l 2>/dev/null | sed -nE 's/^card [0-9]+: ([^ ]+) \[.*/\1/p' | head -1)"
   cat > "$REPO_ROOT/detector/.env" <<EOF
 BIRDNET_UID=$(id -u)
 BIRDNET_GID=$(id -g)
-ALSA_CARD=$card
+ALSA_CARD=$(mic_card)
 BIRDNET_PORT=$BIRDNET_PORT
 EOF
+}
+
+# The capture card to listen on: the first USB one, else the first of any. A
+# board with built-in audio input (a laptop's codec) lists that card first.
+mic_card() {
+  local n id first=""
+  while read -r n id; do
+    [[ -n $first ]] || first=$id
+    if [[ -e /proc/asound/card$n/usbid ]]; then
+      echo "$id"
+      return 0
+    fi
+  done < <(arecord -l 2>/dev/null | sed -nE 's/^card ([0-9]+): ([^ ]+) \[.*/\1 \2/p')
+  echo "$first"
+}
+
+# Cheap USB mics can come up with capture gain at its minimum, which BirdNET-Go
+# hears as silence and never names a bird in. Raise a capture control sitting at
+# 0% to 75%; a gain someone has set is left alone. alsactl store makes the boot
+# restore it, since the kernel forgets mixer levels.
+raise_mic_gain() {
+  local card ctl info raised=0
+  card="$(mic_card)"
+  [[ -n $card ]] && have amixer || return 0
+  while IFS= read -r ctl; do
+    info="$(amixer -c "$card" sget "$ctl")" || continue
+    grep -q '^  Capabilities:.*cvolume' <<<"$info" || continue
+    # Any capture channel above 0% means someone set it.
+    awk '/^  [^:]+: Capture [0-9]+ \[/ && !/\[0%\]/ {f=1} END {exit !f}' <<<"$info" && continue
+    amixer -q -c "$card" sset "$ctl" 75% cap || continue
+    echo "raised capture gain on $card '$ctl' from 0% to 75%"
+    raised=1
+  done < <(amixer -c "$card" scontrols | sed -nE "s/^Simple mixer control '([^']+)',([0-9]+)$/\1,\2/p")
+  [[ $raised == 0 ]] || sudo alsactl store || true
 }
 
 sync_python() {
@@ -134,6 +166,8 @@ converge_detector() {
   else
     echo "==> mic pre-flight"
     "$REPO_ROOT/detector/preflight.sh"
+    echo "==> mic gain"
+    raise_mic_gain
   fi
 
   echo "==> config"

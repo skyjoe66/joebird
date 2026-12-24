@@ -98,6 +98,27 @@ birds, that's BirdNET-Go's side - open its own page and check the mic.
 The frame holds its last page while the detector is away rather than wiping the
 glass, so a short outage looks like nothing happening at all.
 
+## BirdNET-Go runs but records no birds
+
+Check what the mic hears first:
+
+```bash
+amixer -c Device sget Mic
+docker logs birdnet-go 2>&1 | grep "pipeline stats" | tail -3
+```
+
+- **Capture at 0%.** Some USB mics start with their gain at the minimum, which
+  BirdNET-Go hears as silence. `./run.sh` raises a gain left at 0% to 75%; to
+  set it by hand, `amixer -c Device sset Mic 75%` then `sudo alsactl store` so
+  it survives a reboot. (`Device` is the card name `arecord -l` shows.)
+- **`human detection filtered` on every line.** BirdNET-Go's privacy filter
+  drops every clip it thinks has a voice in it. Indoors or near a road that can
+  be all of them. Turn it off under Settings → Filters.
+- **`passed_filter=0` with `max_confidence` just under `threshold`.** A cheap
+  mic, or a song played from a speaker, scores lower than a bird outside.
+  Lower the threshold under Settings → Main (0.6–0.7 is common). The range
+  filter still keeps out species that don't live where you are.
+
 ## Only scientific/latin bird names are available
 
 BirdNET-Go keeps its settings behind a password even when detections are public, and the species names come from those settings. Configure
